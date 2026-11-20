@@ -32,7 +32,7 @@ help: ## Affiche cette aide
 
 install: ## Construit l'image de dev (Node, Chromium) et installe les dépendances dans son volume
 	$(DC) build node
-	$(RUN) yarn install --frozen-lockfile
+	$(DC) run --rm -e HUSKY=0 node yarn install --frozen-lockfile
 
 up: ## Lance le serveur de développement en conteneur (http://localhost:$(DEV_PORT), DEV_PORT=3000 par défaut)
 	$(RUN) yarn dev --port $(DEV_PORT)
