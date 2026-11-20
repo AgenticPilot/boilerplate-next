@@ -10,7 +10,8 @@ GIT_COMMUN := $(shell git rev-parse --path-format=absolute --git-common-dir 2>/d
 # Évite les erreurs bake "additional privileges requested" (Docker Compose/buildx) sous Windows
 COMPOSE_BAKE ?= false
 export UID GID PLAYWRIGHT_VERSION DEV_PORT GIT_COMMUN COMPOSE_BAKE
-DC := COMPOSE_BAKE=false docker compose
+# Compat Windows/Docker Desktop : désactive Bake et BuildKit (évite "failed to execute bake")
+DC := DOCKER_BUILDKIT=0 COMPOSE_BAKE=false docker compose
 RUN := $(DC) run --rm node
 
 include Makefile.qa.mk
