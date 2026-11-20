@@ -31,7 +31,7 @@ help: ## Affiche cette aide
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
 install: ## Construit l'image de dev (Node, Chromium) et installe les dépendances dans son volume
-	docker compose build node
+	$(DC) build node
 	$(RUN) yarn install --frozen-lockfile
 
 up: ## Lance le serveur de développement en conteneur (http://localhost:$(DEV_PORT), DEV_PORT=3000 par défaut)
