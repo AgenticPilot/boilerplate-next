@@ -43,7 +43,10 @@ docker-build: ## Construit l'image Docker de production
 docker-up: ## Lance l'image de production (port PORT, 4018 par défaut)
 	docker compose up
 
-docker-down: ## Arrête les conteneurs
+down: ## Arrête le serveur de développement (conteneurs)
 	docker compose --profile dev down --remove-orphans
 
-.PHONY: help install up build start icons api-types lint-staged docker-build docker-up docker-down
+docker-down: ## Alias de down
+	docker compose --profile dev down --remove-orphans
+
+.PHONY: help install up down build start icons api-types lint-staged docker-build docker-up docker-down
