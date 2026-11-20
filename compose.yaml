@@ -29,7 +29,8 @@ services:
     user: '${UID:-1000}:${GID:-1000}'
     init: true
     ipc: host
-    network_mode: host
+    ports:
+      - '${DEV_PORT:-3000}:${DEV_PORT:-3000}'
     environment:
       HOME: /tmp
       CI: ${CI:-}

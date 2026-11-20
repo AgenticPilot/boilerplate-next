@@ -35,7 +35,7 @@ install: ## Construit l'image de dev (Node, Chromium) et installe les dépendanc
 	$(DC) run --rm -e HUSKY=0 node yarn install --frozen-lockfile
 
 up: ## Lance le serveur de développement en conteneur (http://localhost:$(DEV_PORT), DEV_PORT=3000 par défaut)
-	$(RUN) yarn dev --port $(DEV_PORT)
+	$(DC) run --rm --service-ports node yarn dev --hostname 0.0.0.0 --port $(DEV_PORT)
 
 build: ## Build de production
 	$(RUN) yarn build
