@@ -2,7 +2,7 @@
 
 UID := $(shell id -u)
 GID := $(shell id -g)
-PLAYWRIGHT_VERSION := $(shell sed -n 's/.*"@playwright\/test": "\([0-9.]*\)".*/\1/p' package.json)
+PLAYWRIGHT_VERSION := $(shell node -p "require('./package.json').devDependencies['@playwright/test']" 2>/dev/null)
 DEV_PORT ?= 3000
 # Dossier git commun, monté au même chemin dans le conteneur : dans un worktree, `.git` n'est qu'un renvoi vers lui
 GIT_COMMUN := $(shell git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
@@ -21,6 +21,9 @@ install: ## Construit l'image de dev (Node, Chromium) et installe les dépendanc
 
 up: ## Lance le serveur de développement en conteneur (http://localhost:$(DEV_PORT), DEV_PORT=3000 par défaut)
 	$(RUN) yarn dev --port $(DEV_PORT)
+
+dev: ## Alias de up (harmonisé avec boilerplate-static) — lance le serveur de développement
+	$(MAKE) up
 
 build: ## Build de production
 	$(RUN) yarn build
@@ -46,4 +49,4 @@ docker-up: ## Lance l'image de production (port PORT, 4018 par défaut)
 docker-down: ## Arrête les conteneurs
 	docker compose --profile dev down --remove-orphans
 
-.PHONY: help install up build start icons api-types lint-staged docker-build docker-up docker-down
+.PHONY: help install up dev build start icons api-types lint-staged docker-build docker-up docker-down
