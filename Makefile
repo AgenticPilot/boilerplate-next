@@ -10,7 +10,8 @@ GIT_COMMUN := $(shell git rev-parse --path-format=absolute --git-common-dir 2>/d
 # Évite les erreurs bake "additional privileges requested" (Docker Compose/buildx) sous Windows
 COMPOSE_BAKE ?= false
 export UID GID PLAYWRIGHT_VERSION DEV_PORT GIT_COMMUN COMPOSE_BAKE
-RUN := docker compose run --rm node
+DC := COMPOSE_BAKE=false docker compose
+RUN := $(DC) run --rm node
 
 include Makefile.qa.mk
 
@@ -41,15 +42,15 @@ lint-staged: ## Vérifie les fichiers indexés (appelé par le hook pre-commit)
 	$(RUN) yarn lint-staged
 
 docker-build: ## Construit l'image Docker de production
-	docker compose build
+	$(DC) build
 
 docker-up: ## Lance l'image de production (port PORT, 4018 par défaut)
-	docker compose up
+	$(DC) up
 
 down: ## Arrête le serveur de développement (conteneurs)
-	docker compose --profile dev down --remove-orphans
+	$(DC) --profile dev down --remove-orphans
 
 docker-down: ## Alias de down
-	docker compose --profile dev down --remove-orphans
+	$(DC) --profile dev down --remove-orphans
 
 .PHONY: help install up down build start icons api-types lint-staged docker-build docker-up docker-down
