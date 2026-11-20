@@ -5,13 +5,23 @@ GID := $(shell id -g)
 PLAYWRIGHT_VERSION := $(shell node -p "require('./package.json').devDependencies['@playwright/test']" 2>/dev/null)
 PLAYWRIGHT_VERSION := $(if $(PLAYWRIGHT_VERSION),$(PLAYWRIGHT_VERSION),1.64.1)
 DEV_PORT ?= 3000
-# Dossier git commun, monté au même chemin dans le conteneur : dans un worktree, `.git` n'est qu'un renvoi vers lui
-GIT_COMMUN := $(shell git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+# Dossier git commun : monté seulement en worktree (évite les montages invalides sous Windows en dépôt normal)
+GIT_DIR_FILE := $(shell if [ -f .git ]; then echo 1; fi 2>/dev/null)
+GIT_COMMUN_RAW := $(shell git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+ifeq ($(GIT_DIR_FILE),1)
+GIT_COMMUN := $(GIT_COMMUN_RAW)
+GIT_COMMUN_TARGET := $(GIT_COMMUN_RAW)
+DC_GIT := -f compose.git-common.yaml
+else
+GIT_COMMUN :=
+GIT_COMMUN_TARGET :=
+DC_GIT :=
+endif
 # Évite les erreurs bake "additional privileges requested" (Docker Compose/buildx) sous Windows
 COMPOSE_BAKE ?= false
-export UID GID PLAYWRIGHT_VERSION DEV_PORT GIT_COMMUN COMPOSE_BAKE
+export UID GID PLAYWRIGHT_VERSION DEV_PORT GIT_COMMUN GIT_COMMUN_TARGET COMPOSE_BAKE
 # Compat Windows/Docker Desktop : désactive Bake et BuildKit (évite "failed to execute bake")
-DC := DOCKER_BUILDKIT=0 COMPOSE_BAKE=false docker compose
+DC := DOCKER_BUILDKIT=0 COMPOSE_BAKE=false docker compose $(DC_GIT)
 RUN := $(DC) run --rm node
 
 include Makefile.qa.mk

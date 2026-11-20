@@ -1,0 +1,5 @@
+# Monté uniquement quand le dépôt git commun est externe (worktree). Ajouté par le Makefile.
+services:
+  node:
+    volumes:
+      - ${GIT_COMMUN}:${GIT_COMMUN_TARGET}
