@@ -3,6 +3,7 @@
 UID := $(shell id -u)
 GID := $(shell id -g)
 PLAYWRIGHT_VERSION := $(shell node -p "require('./package.json').devDependencies['@playwright/test']" 2>/dev/null)
+PLAYWRIGHT_VERSION := $(if $(PLAYWRIGHT_VERSION),$(PLAYWRIGHT_VERSION),1.64.1)
 DEV_PORT ?= 3000
 # Dossier git commun, monté au même chemin dans le conteneur : dans un worktree, `.git` n'est qu'un renvoi vers lui
 GIT_COMMUN := $(shell git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)

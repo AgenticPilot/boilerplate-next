@@ -22,7 +22,8 @@ services:
       context: .
       dockerfile: Dockerfile.dev
       args:
-        PLAYWRIGHT_VERSION: ${PLAYWRIGHT_VERSION:-}
+        # Fallback 1.64.1 (aligné sur @playwright/test) si la variable n'est pas exportée (ex. Windows/make)
+        PLAYWRIGHT_VERSION: ${PLAYWRIGHT_VERSION:-1.64.1}
         UID: ${UID:-1000}
         GID: ${GID:-1000}
     user: '${UID:-1000}:${GID:-1000}'
