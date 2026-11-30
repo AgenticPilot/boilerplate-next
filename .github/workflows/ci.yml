@@ -9,6 +9,12 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # L'API de test du job e2e tourne sur l'hôte (port 8091) : le conteneur node
+  # doit partager son réseau pour joindre localhost. Le compose principal garde
+  # les ports exposés, compatibles Windows/Docker Desktop.
+  COMPOSE_FILE: compose.yaml:compose.ci.yaml
+
 jobs:
   qa:
     runs-on: ubuntu-latest

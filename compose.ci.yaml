@@ -1,0 +1,7 @@
+# Override CI uniquement : le job e2e lance l'API de test sur l'hôte (port 8091).
+# Le service node doit donc partager le réseau hôte pour joindre `localhost:8091`.
+# Le compose principal garde les ports exposés, compatibles Windows/Docker Desktop.
+services:
+  node:
+    network_mode: host
+    ports: !reset []
