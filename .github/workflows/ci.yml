@@ -9,12 +9,6 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  # L'API de test du job e2e tourne sur l'hôte (port 8091) : le conteneur node
-  # doit partager son réseau pour joindre localhost. Le compose principal garde
-  # les ports exposés, compatibles Windows/Docker Desktop.
-  COMPOSE_FILE: compose.yaml:compose.ci.yaml
-
 jobs:
   qa:
     runs-on: ubuntu-latest
@@ -35,9 +29,16 @@ jobs:
           repository: kewinMarchand/boilerplate-hono
           path: .api
       - name: API de test (Hono + MongoDB, port 8091)
+        # Pas de COMPOSE_FILE ici : .api a son propre compose, sans compose.ci.yaml.
         run: make -C .api install db-reset
+      # L'API tourne sur l'hôte : le front doit partager son réseau pour joindre
+      # localhost:8091. Le compose principal garde les ports exposés (Windows).
       - run: make install
+        env:
+          COMPOSE_FILE: compose.yaml:compose.ci.yaml
       - run: make test-e2e test-a11y test-dev
+        env:
+          COMPOSE_FILE: compose.yaml:compose.ci.yaml
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
@@ -45,3 +46,5 @@ jobs:
           path: playwright-report
           retention-days: 7
       - run: make metrics
+        env:
+          COMPOSE_FILE: compose.yaml:compose.ci.yaml
